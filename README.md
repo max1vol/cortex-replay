@@ -1,8 +1,23 @@
 # Cortex Relay
 
-A Computer Use Agents Hackathon demo inspired by Cortex Brain Studio’s sEEG planner. An agent checks planned routes, tries an alternate if needed, and commands two virtual robotic arms through the simulator controls. It reads each arm’s target status before sending the next command. The instructor receives a case-specific result to review.
+**A computer-use agent for simulated robotic neurosurgery rehearsal.** Cortex Relay gives training lab instructors a way to hand off virtual lead-route checks and robotic motion rehearsal, then review what the agent did with a case-specific record. Built for H Company’s London Computer Use Agents Hackathon and inspired by Cortex Brain Studio’s sEEG planner.
 
-The browser simulates two robotic arms on a fictional 2D brain phantom. Route checks use a geometric obstacle and model units. The project uses synthetic data throughout and has no medical-device integration.
+[Watch the demo video](https://www.youtube.com/shorts/1NKLiXwSBps) · [Open the live run replay in H Platform](https://platform.hcompany.ai/agents/sessions/e59887a9-d91d-41c1-a2ca-5117967973ca) (workspace access required)
+
+## Live result
+
+In the credentialed **SIM-014** run, the H Workstation agent operated the simulator through visible Chrome controls. It found Lead A’s direct route blocked, selected the alternate, and rechecked both leads. It commanded Arm B only after the simulator displayed Arm A at its target. Both virtual arms reached their targets. The run ended at instructor review, and the simulator’s exported record independently confirmed the order of the commands and arrivals.
+
+## What shipped
+
+- **Agent control.** The H Agents API launches an ephemeral Workstation with a self-contained simulator bundle. The model reads the interface and issues individual browser commands based on the route checks and arm feedback.
+- **Robot rehearsal.** The interface shows separate commands, target states, and progress for each virtual arm. The operator can hold motion or reset the rehearsal, and blocked routes keep both arms parked.
+- **Review evidence.** Agent View shows the browser session. Cortex Relay compares the exported simulator record with the agent’s report, including the case, route, target count, and command order.
+- **Demo coverage.** Three cases exercise a clear direct route, a recoverable obstruction, and a blocked rehearsal with zero motion commands. A rules-based local controller is available for offline rehearsals.
+
+## Surgical simulation scope
+
+The implemented surgical component is a virtual lead-routing and dual-arm motion rehearsal on a fictional 2D brain phantom. It covers route clearance, independent target confirmation, a motion hold, and instructor review. It uses synthetic data and geometric model units throughout. A fuller simulated procedure, a 3D phantom, and virtual tool interaction are future work. Cortex Relay is a training simulator and has no medical-device integration.
 
 ## Run locally
 
