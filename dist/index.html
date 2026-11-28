@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cortex Relay, a dual-arm robotics rehearsal on a fictional brain phantom.">
+  <meta name="cortex-relay-demo" content="h-control-evidence-v1">
+  <title>Cortex Relay · Robotic rehearsal</title>
+  <link rel="preload" href="./phantom.webp" as="image" type="image/webp">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Cortex<span>Relay</span></div>
+      <span class="header-context">Computer Use Agents Hackathon</span>
+      <span class="simulation-chip"><i></i>Simulation only</span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <div>
+        <h1>Robotic rehearsal</h1>
+        <p>Command two virtual robotic arms through checked routes on a synthetic phantom.</p>
+      </div>
+    </div>
+    <div class="case-toolbar">
+      <div class="case-picker">
+        <label for="case-select">Training case</label>
+        <select id="case-select"></select>
+        <strong id="remote-case" hidden></strong>
+      </div>
+      <div class="intro-actions">
+        <span id="h-readiness" class="connection" role="status" hidden></span>
+        <button type="button" id="reset" class="secondary">Reset case</button>
+        <button type="button" id="open-agent" class="primary">H Workstation</button>
+        <button type="button" id="start-local" class="secondary" title="Uses local rules to operate the visible controls">Run local controller</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <section class="panel viewport" aria-labelledby="viewport-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="viewport-title">Phantom view</h2>
+            <p>Dual-arm simulation</p>
+          </div>
+          <div class="view-toggle" role="group" aria-label="Viewing angle">
+            <button type="button" data-view="top" aria-pressed="true">Top</button>
+            <button type="button" data-view="oblique" aria-pressed="false">Oblique</button>
+          </div>
+        </div>
+        <div class="stage">
+          <div class="stage-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <canvas id="phantom" aria-label="Synthetic brain phantom with two virtual robotic arms, lead routes and an obstacle" role="img"></canvas>
+          <span class="stage-label"><i></i> SYNTHETIC PHANTOM</span>
+          <span class="stage-state" id="stage-state" role="status">ARMS PARKED</span>
+        </div>
+        <div class="legend" aria-label="Phantom view legend">
+          <span><i class="swatch a"></i>Arm A / Lead A</span>
+          <span><i class="swatch b"></i>Arm B / Lead B</span>
+          <span><i class="swatch hazard"></i>Obstacle</span>
+          <span class="legend-end">Model units</span>
+        </div>
+      </section>
+
+      <aside class="controls" aria-label="Rehearsal controls">
+        <section class="panel planner" aria-labelledby="planner-title">
+          <div class="section-heading">
+            <h2 id="planner-title">Route planner</h2>
+            <span class="step-label" id="check-count">0 / 2 clear</span>
+          </div>
+          <p class="section-description">Check each virtual lead for obstacle clearance.</p>
+          <div class="lead" data-lead="a">
+            <span class="lead-letter">A</span>
+            <div><strong>Lead A</strong><p id="route-name-a">Direct route</p></div>
+            <output class="route-status" id="status-a">Unchecked</output>
+          </div>
+          <div class="lead" data-lead="b">
+            <span class="lead-letter">B</span>
+            <div><strong>Lead B</strong><p>Direct route</p></div>
+            <output class="route-status" id="status-b">Unchecked</output>
+          </div>
+          <button type="button" id="alternate" class="secondary wide">Select alternate for Lead A</button>
+          <button type="button" id="checks" class="primary wide">Check routes</button>
+          <p class="feedback" id="feedback" role="status">Check both routes before previewing motion.</p>
+        </section>
+
+        <section class="panel trial" aria-labelledby="trial-title">
+          <div class="section-heading">
+            <h2 id="trial-title">Motion rehearsal</h2>
+            <span class="step-label" id="target-count">0 / 2 targets</span>
+          </div>
+          <p class="section-description" id="trial-description">A clean route check unlocks the preview.</p>
+          <div class="arm-commands" role="group" aria-label="Virtual arm commands">
+            <button type="button" id="move-a" class="secondary arm-command" aria-label="Move Arm A" aria-describedby="arm-a-state arm-a-percent" disabled>
+              <strong>Move Arm A</strong>
+              <span class="arm-telemetry"><span id="arm-a-state" data-status="parked">Parked</span><span id="arm-a-percent">0%</span></span>
+              <progress id="arm-a-progress" max="1" value="0" aria-hidden="true"></progress>
+            </button>
+            <button type="button" id="move-b" class="secondary arm-command" aria-label="Move Arm B" aria-describedby="arm-b-state arm-b-percent" disabled>
+              <strong>Move Arm B</strong>
+              <span class="arm-telemetry"><span id="arm-b-state" data-status="parked">Parked</span><span id="arm-b-percent">0%</span></span>
+              <progress id="arm-b-progress" max="1" value="0" aria-hidden="true"></progress>
+            </button>
+          </div>
+          <button type="button" id="preview" class="secondary wide" disabled>Move both arms together</button>
+          <button type="button" id="hold" class="secondary wide" hidden>Hold motion</button>
+          <button type="button" id="review" class="primary wide" hidden>Sign off rehearsal</button>
+        </section>
+      </aside>
+
+      <section class="panel journal" aria-labelledby="journal-title">
+        <div class="section-heading">
+          <h2 id="journal-title">Action log</h2>
+          <button type="button" id="export" class="text-button" disabled>Export record</button>
+        </div>
+        <ol id="events" aria-live="polite" aria-relevant="additions"></ol>
+      </section>
+    </div>
+    <footer class="footer"><span>Cortex Relay</span><span>Fictional geometry · Training demonstration</span></footer>
+  </main>
+
+  <dialog id="agent-dialog" aria-labelledby="agent-title">
+    <div class="dialog-top">
+      <div>
+        <p class="case-label">Selected case <span id="agent-case"></span></p>
+        <h2 id="agent-title">H Workstation</h2>
+      </div>
+      <form method="dialog"><button type="submit" class="secondary close" aria-label="Close agent controls">×</button></form>
+    </div>
+    <div class="agent-option">
+      <p>A model-driven H agent opens the simulator in a fresh Workstation and commands each virtual arm through Chrome.</p>
+      <button type="button" id="start-h" class="primary wide" disabled>Start Workstation session</button>
+      <p class="feedback" id="h-status" role="status">Checking connection…</p>
+      <button type="button" id="check-h-setup" class="text-button" aria-controls="h-setup-results">Check H setup</button>
+      <ul id="h-setup-results" class="setup-results" aria-live="polite" hidden></ul>
+      <a id="h-view" class="text-link" hidden target="_blank" rel="noopener noreferrer">Open live Agent View</a>
+      <section id="h-run-evidence" class="handoff" aria-label="Workstation evidence" hidden>
+        <strong>Workstation evidence</strong>
+        <ol id="h-actions" class="setup-results" hidden></ol>
+        <p id="h-record-status" class="feedback" role="status"></p>
+        <ol id="h-record-commands" class="setup-results" hidden></ol>
+      </section>
+      <p id="h-answer" class="h-answer" hidden></p>
+      <div id="h-handoff" class="handoff" hidden>
+        <strong id="h-result"></strong>
+        <p id="h-counts"></p>
+        <p id="h-summary"></p>
+        <p id="h-review-status" class="feedback" role="status"></p>
+        <button type="button" id="review-h" class="secondary wide">Mark cloud report reviewed</button>
+      </div>
+      <button type="button" id="stop-h" class="secondary wide" hidden>Stop H agent</button>
+    </div>
+  </dialog>
+  <div id="controller-cursor" class="controller-cursor" aria-hidden="true" hidden></div>
+</body>
+</html>
