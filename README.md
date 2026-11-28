@@ -15,16 +15,16 @@ In the credentialed **SIM-014** run, the H Workstation agent operated the simula
 - **Review evidence.** Agent View shows the browser session. Cortex Relay compares the exported simulator record with the agent’s report, including the case, route, target count, and command order.
 - **Demo coverage.** Three cases exercise a clear direct route, a recoverable obstruction, and a blocked rehearsal with zero motion commands. A rules-based local controller is available for offline rehearsals.
 
-## Surgical simulation scope
+## Surgical robotics rehearsal
 
-The implemented surgical component is a virtual lead-routing and dual-arm motion rehearsal on a fictional 2D brain phantom. It covers route clearance, independent target confirmation, a motion hold, and instructor review. It uses synthetic data and geometric model units throughout. A fuller simulated procedure, a 3D phantom, and virtual tool interaction are future work. Cortex Relay is a training simulator and has no medical-device integration.
+Cortex Relay rehearses virtual lead routing and independent robotic arm motion on a synthetic brain phantom. The simulator checks route clearance, tracks each arm’s arrival individually, and gives the instructor motion hold and review controls. All geometry, targets, and arm movements are simulated.
 
 ## Run locally
 
 Requires Node.js 22 or later. There are no packages to install.
 
 ```sh
-node server.mjs
+node --env-file-if-exists=.env server.mjs
 ```
 
 Open [http://127.0.0.1:4173](http://127.0.0.1:4173), select a training case, then choose **Run local controller**. The rules-based controller checks leads through the visible controls. When both routes clear, it moves Arm A, waits for its target status, then moves Arm B. Each arm command and arrival is recorded separately. **Hold motion** stops the controller and holds the moving arm. Use that arm’s command to resume manually, or reset the case. Export the JSON action log after both targets are reached or both Lead A routes fail.
@@ -42,6 +42,8 @@ Open [http://127.0.0.1:4173](http://127.0.0.1:4173), select a training case, the
 4. Return to **H Workstation** for the agent report and exported simulator record. The server checks the case, run ID, route checks, and ordered arm commands against the simulator record. Both must agree before **Mark cloud report reviewed** is available. The server retains the latest session for the life of the process.
 
 The backend starts an inline agent with an ephemeral Workstation through the [H Company Agents API](https://hub.hcompany.ai/agents-api/quickstart). The agent receives the case and objective, reads the interface, and makes the route and motion decisions inside the simulation. Agent View carries the live browser replay, and the local panel collects activity and the run record within the free API key rate limit.
+
+Run `node --test` to verify the Workstation request, simulator bundle, and exported-record checks for all three cases.
 
 ## Live demo
 
